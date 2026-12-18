@@ -14,17 +14,23 @@
   /* ---------- Mobile menu ---------- */
   var toggle = document.querySelector('.menu-toggle');
   var nav = document.getElementById('primary-nav');
+  var mobileQuery = window.matchMedia('(max-width: 1024px)');
 
   if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
+    var setOpen = function (open) {
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    toggle.addEventListener('click', function () {
+      setOpen(!nav.classList.contains('is-open'));
     });
 
     // Submenu accordions on small screens
     nav.querySelectorAll('.has-sub > a').forEach(function (link) {
       link.addEventListener('click', function (e) {
-        if (window.matchMedia('(max-width: 980px)').matches) {
+        if (mobileQuery.matches) {
           e.preventDefault();
           var item = link.parentElement;
           var expanded = item.classList.toggle('is-expanded');
@@ -36,10 +42,32 @@
     // Close when clicking a real link
     nav.querySelectorAll('.sub-menu a, .nav-menu > li:not(.has-sub) a').forEach(function (link) {
       link.addEventListener('click', function () {
-        nav.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
+        setOpen(false);
       });
     });
+
+    // Close on Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Reset state when leaving the mobile breakpoint
+    var onBreakpoint = function (e) {
+      if (!e.matches) {
+        setOpen(false);
+        nav.querySelectorAll('.has-sub.is-expanded').forEach(function (item) {
+          item.classList.remove('is-expanded');
+        });
+      }
+    };
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener('change', onBreakpoint);
+    } else if (mobileQuery.addListener) {
+      mobileQuery.addListener(onBreakpoint);
+    }
   }
 
   /* ---------- Header shadow on scroll ---------- */
